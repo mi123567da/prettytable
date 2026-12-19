@@ -257,6 +257,32 @@ class TestDelete:
 +-----------+------------+-----------------+"""
         )
 
+    def test_delete_sort_column(self) -> None:
+        table = PrettyTable(["Name", "Rank", "Score"], sortby="Rank")
+        table.add_rows([["Ben", 2, 8], ["Ada", 1, 5]])
+        table.int_format["Score"] = "02"
+        expected = table.get_string(fields=["Name", "Score"], sortby=None)
+
+        table.del_column("Rank")
+
+        assert table.get_string() == expected
+        assert table.sortby is None
+        assert table[:1].get_csv_string() == "Name,Score\r\nBen,08\r\n"
+
+        table.sortby = "Score"
+        assert table.get_csv_string() == "Name,Score\r\nAda,05\r\nBen,08\r\n"
+
+    def test_delete_other_column_keeps_sort(self, city_data: PrettyTable) -> None:
+        city_data.sortby = "Area"
+        city_data.reversesort = True
+        city_data.fields = ["Area", "Population"]
+        expected = city_data.get_string()
+
+        city_data.del_column("City name")
+
+        assert city_data.sortby == "Area"
+        assert city_data.get_string() == expected
+
     def test_delete_illegal_column_raises_error(
         self, col_prettytable: PrettyTable
     ) -> None:

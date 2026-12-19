@@ -1957,6 +1957,8 @@ class PrettyTable:
     def del_column(self, fieldname: str) -> None:
         """Delete a column from the table
 
+        Deleting the sort column resets sortby to None.
+
         Arguments:
 
         fieldname - The field name of the column you want to delete."""
@@ -1974,6 +1976,8 @@ class PrettyTable:
         del self._field_names[col_index]
         for row in self._rows:
             del row[col_index]
+        if self.sortby == fieldname:
+            self.sortby = None
 
     def clear_rows(self) -> None:
         """Delete all rows from the table but keep the current field names"""
